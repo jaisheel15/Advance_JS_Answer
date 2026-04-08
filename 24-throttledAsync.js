@@ -31,6 +31,26 @@ function throttleAsync(fn, interval) {
 
 
 
-function throttleAsync(fn, interval){
-    
+function throttleAsync(fn, interval) {
+    let lastTime=0;
+    let lastCall;
+
+    return function (...args) {
+        let context = this
+
+        return new Promise((resolve, reject) => {
+
+            if(lastCall){
+                lastCall(reject(new Error("All rejected")))
+            }
+
+            let now = Date.now();
+            if (now - lastTime >= interval) {
+                lastTime = now
+
+                fn.apply(context, args).then(resolve).catch(resolve)
+            }
+
+        })
+    }
 }

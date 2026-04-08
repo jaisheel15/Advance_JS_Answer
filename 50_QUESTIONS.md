@@ -800,7 +800,19 @@ function withTimeout(promise, ms) {}
 **✏️ Your Answer:**
 
 ```js
-// Write your answer here
+function settime(ms) {
+    return new Promise((_, reject) => {
+        setTimeout(() => {
+            reject(new Error("Promise Rejected"))
+        }, ms);
+    })
+}
+function withTimeout(promise, ms) {
+    return Promise.race([
+        promise,
+        settime(ms)
+    ])
+}
 ```
 
 ---
@@ -842,7 +854,20 @@ async function retryWithBackoff(fn, retries, delay) {}
 **✏️ Your Answer:**
 
 ```js
-// Write your answer here
+async function retryWithBackoff(fn, retries, delay) {
+    let currentDelay = delay;
+    for (let i = 0; i <= retries; i++) {
+        try {
+            await fn();
+        }
+        catch (e) {
+            if (i == retries) throw e;
+        }
+        await new Promise(resolve => setTimeout(resolve, currentDelay));
+        currentDelay *= 2;
+    }
+}
+
 ```
 
 ---
@@ -991,7 +1016,21 @@ function createSequentialQueue() {}
 **✏️ Your Answer:**
 
 ```js
-// Write your answer here
+function createSequentialQueue() {
+    const current = Promise.resolve();
+
+    return {
+        add(taskFn) {
+            const value = current.then(() => taskFn())
+            const error = value.catch((err) => {
+                console.error('Task failed:', err);
+            });
+
+            return value;
+        }
+
+    }
+}
 ```
 
 ---
